@@ -62,7 +62,9 @@ npm run db:setup
 podman build -t url_shortener:dev .
 podman run -d --rm --replace --name url_shortener \
   --network urlnet -p 3000:3000 \
-  --env-file .env.production \
+  --env-file .env.development \
+  -e REDIS_HOST=url_redis \
+  -e DB_URL=postgresql://postgres:url_dev_password@url_postgres:5432/url_shortener \
   url_shortener:dev
 
 # 4. try it
