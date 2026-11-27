@@ -28,6 +28,10 @@ export async function decodeHash(url: string): Promise<string | undefined> {
     decodedIndex += val;
   }
 
+  if (url.length > 6 || decodedIndex > 2_147_483_647) {
+    throw new AppError(404, "Not Found");
+  }
+
   const [result] = await db
     .select({ originalUrl: urls.originalUrl })
     .from(urls)
