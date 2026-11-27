@@ -8,7 +8,7 @@ export async function seedCounters() {
     DO $$
     DECLARE
         total_rows INT := 10000;
-        step_size INT := 214748;
+        step_size INT := 2147483647 / total_rows;
     BEGIN
         IF NOT EXISTS (SELECT 1 FROM ticket_counter LIMIT 1) THEN
             INSERT INTO ticket_counter (id, "end", current)

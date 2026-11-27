@@ -6,7 +6,15 @@ import { checkRedisHealth, initRedis, closeRedis } from "./redis/db.redis.js";
 
 async function startServer() {
   const isDbReady = await checkDatabaseHealth();
-  await initRedis();
+  await Promise.race([
+    initRedis(),
+    new Promise<never>((_, reject) =>
+      setTimeout(
+        () => reject(new Error("Redis connection timed out")),
+        5000,
+      ),
+    ),
+  ]);
   const isRedisReady = await checkRedisHealth();
   if (!isDbReady || !isRedisReady) {
     logger.warn("Server startup failed");
@@ -21,7 +29,7 @@ async function startServer() {
   const shutdown = async () => {
     if (closing) return;
     closing = true;
-    server.close();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
     await Promise.allSettled([closeRedis(), closeDatabase()]);
     process.exit(0);
   };
@@ -29,4 +37,7 @@ async function startServer() {
   process.on("SIGINT", shutdown);
 }
 
-startServer();
+startServer().catch((err) => {
+  logger.error(err, "Server startup failed");
+  process.exit(1);
+});
