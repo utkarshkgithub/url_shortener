@@ -17,7 +17,6 @@ app.get("/", (req, res) => {
   });
 });
 
-//TODO: add auth middleware
 app.use("/u/auth", authRouter);
 app.post("/u/create", authMiddleware, createUrl);
 app.get("/:shortCode", decodeUrl);

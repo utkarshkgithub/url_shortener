@@ -21,20 +21,13 @@ export async function decodeUrl(
 
   if (!decodeUrl) {
     decodeUrl = await decodeHash(url);
-    if (typeof decodeUrl === "string") {
-      try {
-        await urlCache.set(url, decodeUrl);
-      } catch {
-        logger.warn("decodeUrl.controller: URL cache write failed");
-      }
+    try {
+      await urlCache.set(url, decodeUrl);
+    } catch {
+      logger.warn("decodeUrl.controller: URL cache write failed");
     }
   }
 
-  if (!decodeUrl) {
-    return res.json({
-      error: "requested url does not exist",
-    });
-  }
   logger.info({ url, decodeUrl });
   return res.redirect(301, decodeUrl);
 }

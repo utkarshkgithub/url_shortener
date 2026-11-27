@@ -5,7 +5,7 @@ import { AppError } from "../middleware/error.middleware.js";
 import { logger } from "../lib/logger.js";
 import { decodeShortCode } from "../lib/shortCode.js";
 
-export async function decodeHash(url: string): Promise<string | undefined> {
+export async function decodeHash(url: string): Promise<string> {
   const decodedIndex = decodeShortCode(url);
 
   const [result] = await db

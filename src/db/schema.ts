@@ -32,9 +32,3 @@ export const urls = pgTable(
   },
   (t) => [index("urls_user_id_idx").on(t.userId)],
 );
-
-export type TicketCounter = typeof ticketCounter.$inferSelect;
-export type UrlRecord = typeof urls.$inferSelect;
-export type NewUrlRecord = typeof urls.$inferInsert;
-export type NewUserRecord = typeof users.$inferInsert;
-export type UserRecord = typeof users.$inferSelect

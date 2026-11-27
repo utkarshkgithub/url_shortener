@@ -2,13 +2,14 @@ import type { CookieOptions, Request, Response } from "express";
 import { loginUserSchema, newUserSchema } from "./auth.types.js";
 import * as authService from "./auth.service.js";
 import { generateSessionCode } from "../lib/generateSessionCode.js";
-import { sessionCache } from "../redis/cache.js";
+import { sessionCache, SESSION_TTL } from "../redis/cache.js";
 import { logger } from "../lib/logger.js";
 
 const sessionCookie: CookieOptions = {
   httpOnly: true,
   sameSite: "lax",
   secure: process.env.NODE_ENV === "production",
+  maxAge: SESSION_TTL * 1000,
 };
 
 export async function signup(req: Request, res: Response) {

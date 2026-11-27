@@ -1,7 +1,7 @@
 import { redisClient } from "./db.redis.js";
 import { logger } from "../lib/logger.js";
 
-const SESSION_TTL = 7 * 24 * 60 * 60;
+export const SESSION_TTL = 7 * 24 * 60 * 60;
 const URL_TTL = 6 * 60 * 60;
 
 async function get(key: string) {

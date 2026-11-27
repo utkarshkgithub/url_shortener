@@ -1,7 +1,7 @@
 import { db } from "../db/database.js";
 import * as bcrypt from "bcrypt";
 import type { LoginUserType, NewUserType, UserDataType } from "./auth.types.js";
-import { users, type UserRecord } from "../db/schema.js";
+import { users } from "../db/schema.js";
 import { logger } from "../lib/logger.js";
 import { eq } from "drizzle-orm";
 import { AppError } from "../middleware/error.middleware.js";

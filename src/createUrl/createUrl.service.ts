@@ -6,8 +6,6 @@ import { logger } from "../lib/logger.js";
 import { encodeShortCode } from "../lib/shortCode.js";
 import type { UserDataType } from "../auth/auth.types.js";
 
-// export const urls: Map<number, string> = new Map();
-
 export async function createHash(
   url: string,
   user: UserDataType,
