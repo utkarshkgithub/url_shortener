@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { decodeHash } from "./decodeUrl.service.js";
 import { logger } from "../lib/logger.js";
-import { addToRedis, fetchFromRedis } from "../redis/urlCache.redis.js";
+import { urlCache } from "../redis/cache.js";
 
 export async function decodeUrl(
   req: Request<{ shortCode: string }>,
@@ -13,7 +13,7 @@ export async function decodeUrl(
 
   let decodeUrl: string | null | undefined;
   try {
-    decodeUrl = await fetchFromRedis(url);
+    decodeUrl = await urlCache.get(url);
   } catch {
     logger.warn("decodeUrl.controller: URL cache read failed");
     decodeUrl = null;
@@ -23,7 +23,7 @@ export async function decodeUrl(
     decodeUrl = await decodeHash(url);
     if (typeof decodeUrl === "string") {
       try {
-        await addToRedis(url, decodeUrl);
+        await urlCache.set(url, decodeUrl);
       } catch {
         logger.warn("decodeUrl.controller: URL cache write failed");
       }

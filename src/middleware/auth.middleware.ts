@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { AppError } from "./error.middleware.js";
-import { fetchFromRedis } from "../redis/session.redis.js";
+import { sessionCache } from "../redis/cache.js";
 import { userDataSchema, type UserDataType } from "../auth/auth.types.js";
 import { logger } from "../lib/logger.js";
 
@@ -14,7 +14,7 @@ export async function authMiddleware(
     if (sessionId === undefined) {
       throw new AppError(401, "Unauthenticated");
     }
-    const result = await fetchFromRedis(sessionId);
+    const result = await sessionCache.get(sessionId);
     if (result === null) {
       throw new AppError(401, "session expired");
     }
