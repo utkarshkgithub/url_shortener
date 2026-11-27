@@ -1,15 +1,12 @@
 import { db } from "../db/database.js";
-import { randomInt } from "crypto";
 import { ticketCounter, urls } from "../db/schema.js";
-import { and, eq, lt, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { AppError } from "../middleware/error.middleware.js";
 import { logger } from "../lib/logger.js";
 import { encodeShortCode } from "../lib/shortCode.js";
 import type { UserDataType } from "../auth/auth.types.js";
 
 // export const urls: Map<number, string> = new Map();
-
-let numRows = 10_000;
 
 export async function createHash(
   url: string,
@@ -36,17 +33,13 @@ export async function createHash(
 }
 
 async function fetchIndex(): Promise<number | undefined> {
-  const rowId = randomInt(1, numRows + 1);
-  let [result] = await db
+  const [result] = await db
     .update(ticketCounter)
     .set({
       current: sql`${ticketCounter.current}+1`,
     })
     .where(
-      and(
-        eq(ticketCounter.ticketCounterId, rowId),
-        lt(ticketCounter.current, ticketCounter.end),
-      ),
+      sql`${ticketCounter.ticketCounterId} = (SELECT "id" FROM "ticket_counter" WHERE "current" < "end" ORDER BY random() LIMIT 1) AND ${ticketCounter.current} < ${ticketCounter.end}`,
     )
     .returning({
       current: ticketCounter.current,

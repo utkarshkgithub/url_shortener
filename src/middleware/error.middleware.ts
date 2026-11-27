@@ -38,6 +38,21 @@ export function errorMiddleware(
     return;
   }
 
+  const errorStatus =
+    typeof err === "object" && err !== null
+      ? ((err as { status?: unknown }).status ??
+        (err as { statusCode?: unknown }).statusCode)
+      : undefined;
+  const status = typeof errorStatus === "number" ? errorStatus : NaN;
+
+  if (Number.isInteger(status) && status >= 400 && status < 500) {
+    res.status(status).json({
+      success: false,
+      error: status === 413 ? "Payload too large" : "Bad request",
+    });
+    return;
+  }
+
   logger.error({ err, path: req.path }, "Unhandled Error");
   res.status(500).json({
     success: false,
