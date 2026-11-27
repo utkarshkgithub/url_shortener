@@ -5,12 +5,12 @@
   "main": "src/index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "tsx watch --env-file=.env src/index.ts",
+    "dev": "dotenv -f .env.development run -- tsx watch src/index.ts",
     "build": "tsc",
-    "start": "node --env-file=.env dist/index.js",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx --env-file=.env src/db/runSeed.ts",
+    "start": "dotenv -f .env.production run -- node dist/index.js",
+    "db:generate": "dotenv -f .env.development run -- drizzle-kit generate",
+    "db:migrate": "dotenv -f .env.development run -- drizzle-kit migrate",
+    "db:seed": "dotenv -f .env.development run -- tsx src/db/runSeed.ts",
     "db:setup": "npm run db:migrate && npm run db:seed"
   },
   "keywords": [],

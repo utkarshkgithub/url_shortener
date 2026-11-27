@@ -62,7 +62,7 @@ npm run db:setup
 podman build -t url_shortener:dev .
 podman run -d --rm --replace --name url_shortener \
   --network urlnet -p 3000:3000 \
-  --env-file .env \
+  --env-file .env.production \
   url_shortener:dev
 
 # 4. try it
@@ -78,7 +78,7 @@ curl -i localhost:3000/<shortCode>     # 301 → https://example.com
 
 </details>
 
-Or without containers: `npm run dev` (uses `--env-file=.env` against whatever `DB_URL`/`REDIS_HOST` point to).
+Or without containers: `npm run dev` (uses `.env.development` against whatever `DB_URL`/`REDIS_HOST` point to).
 
 > **Note:** the Redis port is currently hardcoded to `13839` in `src/redis/db.redis.ts` — that's why local Redis runs with `--port 13839`.
 
@@ -97,7 +97,7 @@ All config comes from the environment (validated with zod at startup — the app
 | `REDIS_HOST` | `localhost` | inside a container network, use the container name |
 | `ALPHABETS` | base-N alphabet for short-code encoding | |
 
-Example env files: `.env` (cloud: Supabase + Redis Cloud, `DB_SSL=true`) and `.env.dev` (local stack).
+Example env files: `.env.production` (cloud: Supabase + Redis Cloud, `DB_SSL=true`) and `.env.development` (local stack).
 
 ## Benchmarks
 
