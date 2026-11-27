@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { decodeHash } from "./decodeUrl.service.js";
 import { logger } from "../lib/logger.js";
-import { addToRedis, fetchFromRedis } from "../redis/session.redis.js";
+import { addToRedis, fetchFromRedis } from "../redis/urlCache.redis.js";
 
 export async function decodeUrl(
   req: Request<{ shortCode: string }>,
@@ -11,10 +11,23 @@ export async function decodeUrl(
 
   //TODO: put the request header in the kafka
 
-  let decodeUrl: string | null | undefined = await fetchFromRedis(url);
+  let decodeUrl: string | null | undefined;
+  try {
+    decodeUrl = await fetchFromRedis(url);
+  } catch {
+    logger.warn("decodeUrl.controller: URL cache read failed");
+    decodeUrl = null;
+  }
+
   if (!decodeUrl) {
     decodeUrl = await decodeHash(url);
-    if (typeof decodeUrl === "string") await addToRedis(url, decodeUrl);
+    if (typeof decodeUrl === "string") {
+      try {
+        await addToRedis(url, decodeUrl);
+      } catch {
+        logger.warn("decodeUrl.controller: URL cache write failed");
+      }
+    }
   }
 
   if (!decodeUrl) {

@@ -5,9 +5,14 @@ import { logger } from "../lib/logger.js";
 export const redisClient = createClient({
   username: env.REDIS_USERNAME,
   password: env.REDIS_PASSWORD,
+  disableOfflineQueue: true,
+  commandOptions: {
+    timeout: 200,
+  },
   socket: {
     host: env.REDIS_HOST,
     port: 13839,
+    connectTimeout: 2000,
   },
 });
 

@@ -3,6 +3,7 @@ import { loginUserSchema, newUserSchema } from "./auth.types.js";
 import * as authService from "./auth.service.js";
 import { generateSessionCode } from "../lib/generateSessionCode.js";
 import { addToRedis, removeFromRedis } from "../redis/session.redis.js";
+import { logger } from "../lib/logger.js";
 
 const sessionCookie: CookieOptions = {
   httpOnly: true,
@@ -29,6 +30,12 @@ export async function login(req: Request, res: Response) {
 }
 
 export async function logout(req: Request, res: Response) {
-  if (req.cookies?.sessionId) await removeFromRedis(req.cookies.sessionId);
+  if (req.cookies?.sessionId) {
+    try {
+      await removeFromRedis(req.cookies.sessionId);
+    } catch {
+      logger.warn("auth.controller: session delete failed");
+    }
+  }
   return res.clearCookie("sessionId").status(200).json({ success: true });
 }

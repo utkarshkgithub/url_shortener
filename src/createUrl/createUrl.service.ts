@@ -1,16 +1,13 @@
-import env from "../lib/env.js";
 import { db } from "../db/database.js";
 import { randomInt } from "crypto";
 import { ticketCounter, urls } from "../db/schema.js";
 import { and, eq, lt, sql } from "drizzle-orm";
 import { AppError } from "../middleware/error.middleware.js";
 import { logger } from "../lib/logger.js";
+import { encodeShortCode } from "../lib/shortCode.js";
 import type { UserDataType } from "../auth/auth.types.js";
 
 // export const urls: Map<number, string> = new Map();
-
-const ALPHABETS = env.ALPHABETS;
-const BASE = ALPHABETS.length;
 
 let numRows = 10_000;
 
@@ -29,14 +26,7 @@ export async function createHash(
     throw new AppError(500, "Range Intervals Exhausted");
   }
 
-  let num = index;
-  let encodedHash = "";
-  while (num > 0) {
-    encodedHash = ALPHABETS.charAt(num % BASE) + encodedHash;
-    num = Math.floor(num / BASE);
-  }
-
-  encodedHash = encodedHash.padStart(3, ALPHABETS.charAt(0));
+  const encodedHash = encodeShortCode(index);
 
   await db
     .insert(urls)
