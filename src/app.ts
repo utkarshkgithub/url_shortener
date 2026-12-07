@@ -18,7 +18,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/u/auth", authRouter);
-app.post("/u/create", authMiddleware, createUrl);
+app.post("/u/create", createUrl);
 app.get("/:shortCode", decodeUrl);
 
 app.use(errorMiddleware);
