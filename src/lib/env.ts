@@ -12,6 +12,9 @@ const envSchema = z.object({
   REDIS_USERNAME: z.string(),
   REDIS_PASSWORD: z.string(),
   REDIS_HOST: z.string(),
+  KAFKA_BROKERS: z.string().min(1).transform((s) => s.split(",")),
+  KAFKA_CLIENT_ID: z.string().min(1).optional().default("url-shortener"),
+  KAFKA_REDIRECT_TOPIC: z.string().min(1).optional().default("url.redirects"),
 });
 
 const env = envSchema.parse(process.env);
