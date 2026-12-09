@@ -8,6 +8,8 @@
     "dev": "dotenv -f .env.development run -- tsx watch src/index.ts",
     "build": "tsc",
     "start": "dotenv -f .env.production run -- node dist/index.js",
+    "worker": "dotenv -f .env.development run -- tsx watch src/workers/analytics.worker.ts",
+    "worker:start": "dotenv -f .env.production run -- node dist/workers/analytics.worker.js",
     "db:generate": "dotenv -f .env.development run -- drizzle-kit generate",
     "db:migrate": "dotenv -f .env.development run -- drizzle-kit migrate",
     "db:seed": "dotenv -f .env.development run -- tsx src/db/runSeed.ts",
@@ -29,6 +31,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@clickhouse/client": "^1.25.0",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "drizzle-orm": "^0.45.4",
